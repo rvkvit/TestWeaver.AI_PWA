@@ -2610,6 +2610,7 @@ def load_provider_config():
         app.logger.error(f"Failed to load provider config: {e}")
     return None
 
+# NEW CODE (Lines 2622-2631):
 if __name__ == "__main__":
     logging.basicConfig(
         level=logging.INFO,
@@ -2618,7 +2619,14 @@ if __name__ == "__main__":
     app.logger.info("TestWeaver.AI - Azure OpenAI Integration")
     app.logger.info("Features: AI Scenarios → Test Cases → Enhanced UI → Azure OpenAI")
     app.logger.info("Powered exclusively by Azure OpenAI with Managed Identity")
-    app.logger.info("Server starting on http://localhost:5000")
-    app.logger.info("🤖 Powered exclusively by Azure OpenAI with Managed Identity")
-    app.logger.info("🌐 Server starting on http://localhost:5000")
-    app.run(debug=True, host="0.0.0.0", port=5000)
+
+    # Use PORT environment variable for production deployment (Railway provides this)
+    port = int(os.getenv('PORT', 5000))
+    host = os.getenv('HOST', '0.0.0.0')
+
+    app.logger.info(f"Server starting on {host}:{port}")
+
+    # Disable debug mode in production (only enable if FLASK_DEBUG=true)
+    debug_mode = os.getenv('FLASK_DEBUG', 'false').lower() == 'true'
+
+    app.run(debug=debug_mode, host=host, port=port)
