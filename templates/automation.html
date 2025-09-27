@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automation - TestWeaver.AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .loading { 
+            display: none; 
+        }
+        pre { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 5px; 
+            max-height: 400px; 
+            overflow-y: auto; 
+        }
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1055;
+        }
+        /* Loading States */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1050;
+        }
+        
+        /* Modern Button Styling */
+        .btn-modern {
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-outline-modern {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #e2e8f0;
+            color: #475569;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-outline-modern:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <a href="/dashboard" class="text-xl font-bold text-white hover:text-gray-200 transition-colors">
+                            <i class="fas fa-robot me-2"></i>TestWeaver.AI
+                        </a>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="ml-10 flex items-baseline space-x-4">
+                            <a href="/dashboard" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-home me-1"></i>Dashboard
+                            </a>
+                            <a href="/scenarios" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-list me-1"></i>Scenarios
+                            </a>
+                            <a href="/testcases" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-tasks me-1"></i>Test Cases
+                            </a>
+                            <a href="/automation" class="bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-robot me-1"></i>Automation
+                            </a>
+                            <a href="/integrations" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-plug me-1"></i>Integrations
+                            </a>
+                            <a href="/results" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-download me-1"></i>Results
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <a href="/logout" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-4">
+            <!-- Title and Description -->
+            <div class="mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="text-3xl font-bold text-gray-900 mb-2">Automation</h1>
+                        <p class="text-gray-600 mb-0">Generate Robot Framework scripts for automated testing</p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="/testcases" class="btn-modern btn-outline-modern" style="padding: 16px 32px; font-size: 16px;">
+                            <i class="fas fa-arrow-left"></i>Back to Test Cases
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<!-- Generate Button -->
+<div class="card mb-4">
+<div class="card-body text-center">
+<p class="mb-3">Generate Robot Framework automation scripts from your test cases</p>
+<button id="generateAutomation" class="btn btn-warning btn-lg">
+<i class="fas fa-magic me-2"></i>Generate Robot Framework Scripts
+</button>
+<div class="loading ms-3">
+<div class="spinner-border text-warning" role="status">
+<span class="visually-hidden">Generating...</span>
+</div>
+<span class="ms-2">AI is generating automation scripts...</span>
+</div>
+</div>
+</div>
+
+<!-- Results -->
+<div id="results" style="display: none;">
+<div class="card mb-4">
+<div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+<div>
+<h4><i class="fas fa-robot me-2"></i>Robot Framework Automation Scripts</h4>
+<small>Generated automation scripts with Browser library</small>
+</div>
+<div>
+<a href="/results" class="btn btn-light btn-sm me-2">
+<i class="fas fa-eye me-1"></i>View All Results
+</a>
+<button id="downloadScripts" class="btn btn-success btn-sm">
+<i class="fas fa-download me-1"></i>Download Scripts
+</button>
+</div>
+</div>
+<div class="card-body">
+<div id="automationContainer"></div>
+<div class="mt-3 text-center">
+<button id="downloadAllFinal" class="btn btn-primary btn-lg">
+<i class="fas fa-download me-2"></i>Download Complete Test Suite
+</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- No Test Cases Warning -->
+<div id="noTestCases" class="card border-warning" style="display: none;">
+<div class="card-body text-center">
+<i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+<h4>No Test Cases Found</h4>
+<p class="text-muted">You need to generate test cases first before creating automation scripts.</p>
+<a href="/testcases" class="btn btn-info">
+<i class="fas fa-arrow-left me-2"></i>Generate Test Cases First
+</a>
+</div>
+</div>
+
+<!-- Info Section -->
+<div class="card border-info">
+<div class="card-header bg-info text-white">
+<h5><i class="fas fa-info-circle me-2"></i>About Robot Framework Scripts</h5>
+</div>
+<div class="card-body">
+<div class="row">
+<div class="col-md-6">
+<h6>Features:</h6>
+<ul class="small">
+<li>Browser automation with Playwright</li>
+<li>Keyword-driven test structure</li>
+<li>Built-in reporting and logging</li>
+<li>Cross-browser compatibility</li>
+</ul>
+</div>
+<div class="col-md-6">
+<h6>Requirements:</h6>
+<ul class="small">
+<li>Robot Framework</li>
+<li>robotframework-browser</li>
+<li>Python 3.7+</li>
+<li>Node.js (for Playwright)</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container"></div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+<div class="text-center">
+<div class="spinner-border text-light mb-3" role="status">
+<span class="visually-hidden">Loading...</span>
+</div>
+<div class="loading-spinner" id="loadingMessage">Processing...</div>
+</div>
+</div>
+
+<!-- Error Modal -->
+<div class="modal fade" id="errorModal" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header bg-danger text-white">
+<h5 class="modal-title" id="errorModalTitle">Error</h5>
+<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+<div class="modal-body" id="errorModalBody">
+An error occurred.
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/error-handler.js') }}"></script>
+<script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+<script>
+document.getElementById('generateAutomation').addEventListener('click', async function() {
+    ErrorHandler.showLoading(true, 'Generating Robot Framework automation scripts...');
+    try {
+        const response = await fetch('/generate-automation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json();
+        if (data.success) {
+            ErrorHandler.showToast(data.message || `Successfully generated ${data.scripts.length} automation scripts!`, 'success');
+            displayAutomationScripts(data.scripts);
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            // Handle different types of errors with user-friendly messages
+            if (data.error === 'validation_error') {
+                if (data.message && data.message.includes('test cases')) {
+                    // Specific guidance for missing test cases
+                    ErrorHandler.showError(
+                        'Test Cases Required', 
+                        'To generate Robot Framework automation scripts, you need to create test cases first.\n\nPlease follow these steps:\n1. Go to Test Scenarios page and generate scenarios\n2. Go to Test Cases page and generate detailed test cases\n3. Return here to generate automation scripts',
+                        {
+                            buttons: [
+                                { text: 'Go to Test Scenarios', class: 'btn-primary', onclick: 'window.location.href="/scenarios"', dismiss: true },
+                                { text: 'Go to Test Cases', class: 'btn-secondary', onclick: 'window.location.href="/testcases"', dismiss: true },
+                                { text: 'Close', class: 'btn-outline-secondary', dismiss: true }
+                            ]
+                        }
+                    );
+                } else {
+                    ErrorHandler.showError(data.title || 'Missing Requirements', data.message);
+                }
+            } else if (data.error === 'ai_config_error') {
+                ErrorHandler.showError(
+                    data.title || 'AI Configuration Required', 
+                    data.message + '\n\nPlease go back to the Test Scenarios page to configure your AI provider settings.',
+                    {
+                        buttons: [
+                            { text: 'Configure AI Settings', class: 'btn-primary', onclick: 'window.location.href="/scenarios"', dismiss: true },
+                            { text: 'Close', class: 'btn-outline-secondary', dismiss: true }
+                        ]
+                    }
+                );
+            } else if (data.error === 'generation_failed') {
+                ErrorHandler.showError(
+                    data.title || 'Generation Failed', 
+                    data.message + (data.fallback_action ? `\n\nSuggestion: ${data.fallback_action}` : '')
+                );
+            } else {
+                ErrorHandler.showError(
+                    data.title || 'Generation Error', 
+                    data.message || 'An unexpected error occurred while generating automation scripts. Please try again.'
+                );
+            }
+            // Handle redirect suggestions
+            if (data.redirect) {
+                setTimeout(() => {
+                    window.location.href = data.redirect;
+                }, 3000);
+            }
+        }
+    } catch (error) {
+        console.error('Network error during automation generation:', error);
+        ErrorHandler.handleApiError(error, 'automation script generation');
+    } finally {
+        ErrorHandler.showLoading(false);
+    }
+});
+
+function displayAutomationScripts(scripts) {
+    const container = document.getElementById('automationContainer');
+    
+    // Separate scripts by type
+    const testSuites = scripts.filter(s => s.file_type !== 'resource');
+    const resourceFiles = scripts.filter(s => s.file_type === 'resource');
+    
+    container.innerHTML = `
+        <!-- Resource Files Section -->
+        ${resourceFiles.length > 0 ? `
+        <div class="mb-4">
+            <h5 class="text-primary"><i class="fas fa-cogs me-2"></i>Resource Files</h5>
+            <p class="text-muted small">Shared keywords and UI element locators - update PLACEHOLDER values with actual locators</p>
+            <div class="row">
+                ${resourceFiles.map(script => `
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-info">
+                            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="fas fa-puzzle-piece me-2"></i>${script.filename}</h6>
+                                <span class="badge bg-light text-dark">Resource</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <pre class="mb-0 p-3" style="max-height: 300px; overflow-y: auto; font-size: 0.85em;"><code>${escapeHtml(script.content)}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+        ` : ''}
+        
+        <!-- Test Suite Files Section -->
+        ${testSuites.length > 0 ? `
+        <div class="mb-4">
+            <h5 class="text-success"><i class="fas fa-robot me-2"></i>Test Suite Files</h5>
+            <p class="text-muted small">Robot Framework test cases ready for execution</p>
+            <div class="row">
+                ${testSuites.map(script => `
+                    <div class="col-md-6 mb-3">
+                        <div class="card border-success">
+                            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="fas fa-file-code me-2"></i>${script.filename}</h6>
+                                <span class="badge bg-light text-dark">${script.test_type || 'Test'}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <pre class="mb-0 p-3" style="max-height: 300px; overflow-y: auto; font-size: 0.85em;"><code>${escapeHtml(script.content)}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+        ` : ''}
+        
+        <!-- Usage Instructions -->
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Next Steps for Automation Engineers</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>1. Update Locators</h6>
+                        <p class="small text-muted">Replace all PLACEHOLDER values in UIElements.resource with actual element locators from your application.</p>
+                        
+                        <h6>2. Install Dependencies</h6>
+                        <p class="small text-muted">
+                            <code>pip install robotframework robotframework-browser</code><br>
+                            <code>rfbrowser init</code>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>3. Run Tests</h6>
+                        <p class="small text-muted">
+                            <code>robot tests/</code> (run all tests)<br>
+                            <code>robot tests/LoginTests.robot</code> (run specific suite)
+                        </p>
+                        
+                        <h6>4. Directory Structure</h6>
+                        <p class="small text-muted">
+                            📁 generated/robot/<br>
+                            ├── 📁 tests/ (test suite files)<br>
+                            └── 📁 resources/ (shared keywords & locators)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+document.getElementById('downloadScripts').addEventListener('click', function() {
+    handleDownload('/download-all', 'Complete Package');
+});
+
+document.getElementById('downloadAllFinal').addEventListener('click', function() {
+    handleDownload('/download-all', 'Complete Package');
+});
+
+async function handleDownload(url, itemName) {
+    try {
+        ErrorHandler.showLoading(true, `Preparing ${itemName} download...`);
+        const response = await fetch(url);
+        if (response.ok) {
+            const blob = await response.blob();
+            const downloadUrl = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = response.headers.get('Content-Disposition')?.split('filename=')[1]?.replace(/"/g, '') || `${itemName}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(downloadUrl);
+            ErrorHandler.showToast(`${itemName} downloaded successfully!`, 'success');
+        } else {
+            const errorData = await response.json();
+            ErrorHandler.handleApiResponseError(errorData, `${itemName.toLowerCase()} download`);
+            if (errorData.action && errorData.action.includes('Go to')) {
+                setTimeout(() => {
+                    if (errorData.action.includes('Test Scenarios')) {
+                        window.location.href = '/scenarios';
+                    } else if (errorData.action.includes('Test Cases')) {
+                        window.location.href = '/testcases';
+                    }
+                }, 2000);
+            }
+        }
+    } catch (error) {
+        console.error(`Download error for ${itemName}:`, error);
+        ErrorHandler.handleApiError(error, `${itemName.toLowerCase()} download`);
+    } finally {
+        ErrorHandler.showLoading(false);
+    }
+}
+</script>
+</body>
+</html>

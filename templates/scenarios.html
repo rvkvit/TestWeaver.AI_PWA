@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Scenarios - TestWeaver.AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Action Bar Styling */
+        .action-bar {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        /* Button Styling */
+        .btn-modern {
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-modern:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-modern:hover:before {
+            left: 100%;
+        }
+        
+        .btn-primary-modern {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+        
+        .btn-success-modern {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-success-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-outline-modern {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #e2e8f0;
+            color: #475569;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-outline-modern:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-warning-modern {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+        
+        .btn-warning-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-info-modern {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-info-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(14, 165, 233, 0.4);
+        }
+        
+        /* Selection Info Styling */
+        .selection-info {
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: rgba(59, 130, 246, 0.1);
+            color: #1d4ed8;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .selection-info.selected {
+            background: rgba(16, 185, 129, 0.1);
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        
+        /* Bulk Actions Container */
+        .bulk-actions-container {
+            background: rgba(16, 185, 129, 0.05);
+            border: 2px dashed rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Icon Styling */
+        .btn-modern i {
+            margin-right: 8px;
+            font-size: 14px;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .action-bar {
+                padding: 16px;
+            }
+            .btn-modern {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <a href="/dashboard" class="text-xl font-bold text-white hover:text-gray-200 transition-colors">
+                            <i class="fas fa-robot me-2"></i>TestWeaver.AI
+                        </a>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="ml-10 flex items-baseline space-x-4">
+                            <a href="/dashboard" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-home me-1"></i>Dashboard
+                            </a>
+                            <a href="/scenarios" class="bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-list me-1"></i>Scenarios
+                            </a>
+                            <a href="/testcases" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-tasks me-1"></i>Test Cases
+                            </a>
+                            <a href="/automation" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-robot me-1"></i>Automation
+                            </a>
+                            <a href="/integrations" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-plug me-1"></i>Integrations
+                            </a>
+                            <a href="/results" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-download me-1"></i>Results
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <a href="/logout" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-4">
+            <!-- Title and Button Row -->
+            <div class="row align-items-center mb-2">
+                <div class="col-md-8">
+                    <h1 class="text-3xl font-bold text-gray-900 mb-0">Test Scenarios</h1>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button id="generate-testcases-btn" class="btn-modern btn-primary-modern" style="padding: 16px 32px; font-size: 16px;">
+                        <i class="fas fa-arrow-right"></i>Generate Test Cases
+                    </button>
+                </div>
+            </div>
+            <!-- Description Row -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <p class="text-gray-600 mb-0">AI-generated test scenarios ready for review and Jira integration</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Banner -->
+            <div id="status-banner" class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg hidden">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <i class="fas fa-info-circle text-blue-600 mr-3"></i>
+                        <div>
+                            <h3 class="text-sm font-medium text-blue-800">Azure OpenAI Integration Active</h3>
+                            <p class="text-sm text-blue-700">All scenarios are generated using Azure OpenAI with Managed Identity authentication.</p>
+                        </div>
+                    </div>
+                    <div id="testing-culture-indicator" class="flex items-center px-3 py-1 rounded-full text-xs font-medium">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jira Action Bar -->
+            <div class="action-bar">
+                <div class="row align-items-center">
+                    <!-- Selection Actions -->
+                    <div class="col-md-4">
+                        <div class="d-flex gap-3 align-items-center">
+                            <button id="select-all-btn" class="btn-modern btn-outline-modern">
+                                <i class="fas fa-check-square"></i>Select All
+                            </button>
+                            <span class="selection-info" id="selection-info">No items selected</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Bulk Actions (shown when items are selected) -->
+                    <div class="col-md-4 text-center">
+                        <div id="bulk-actions" class="d-none bulk-actions-container">
+                            <button id="jira-upload-btn" class="btn-modern btn-success-modern me-3">
+                                <i class="fas fa-rocket"></i>Push to Jira (<span id="selected-count">0</span>)
+                            </button>
+                            <button id="clear-selection-btn" class="btn-modern btn-outline-modern">
+                                <i class="fas fa-times"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Management Actions -->
+                    <div class="col-md-4 text-end">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <button id="jira-config-btn" class="btn-modern btn-info-modern">
+                                <i class="fas fa-cog"></i>Jira Setup
+                            </button>
+                            <button id="export-scenarios-btn" class="btn-modern btn-outline-modern">
+                                <i class="fas fa-download"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenarios Container -->
+            <div id="scenarios-container" class="space-y-6">
+                <!-- Loading State -->
+                <div id="loading-state" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <p class="mt-2 text-gray-600">Loading scenarios...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate Test Cases Modal -->
+    <div id="generate-testcases-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-md w-full p-6">
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 mb-4">
+                        <i class="fas fa-tasks text-blue-600"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Generate Test Cases</h3>
+                    <p class="text-sm text-gray-500 mb-6">Generate detailed test cases from your scenarios using Azure OpenAI?</p>
+                    <div class="flex justify-center space-x-3">
+                        <button id="cancel-generate-testcases" class="px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300">
+                            Cancel
+                        </button>
+                        <button id="confirm-generate-testcases" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-magic mr-2"></i>Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/error-handler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/scenario-management.js') }}"></script>
+    <script>
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show status banner
+            const statusBanner = document.getElementById('status-banner');
+            if (statusBanner) {
+                statusBanner.classList.remove('hidden');
+            }
+
+            // Hide loading state after scenarios are loaded
+            setTimeout(() => {
+                const loadingState = document.getElementById('loading-state');
+                if (loadingState) {
+                    loadingState.style.display = 'none';
+                }
+            }, 1000);
+
+            // Generate test cases functionality
+            const generateBtn = document.getElementById('generate-testcases-btn');
+            const modal = document.getElementById('generate-testcases-modal');
+            const cancelBtn = document.getElementById('cancel-generate-testcases');
+            const confirmBtn = document.getElementById('confirm-generate-testcases');
+
+            console.log('Generate button found:', generateBtn);
+            console.log('Modal found:', modal);
+            console.log('Cancel button found:', cancelBtn);
+            console.log('Confirm button found:', confirmBtn);
+
+            generateBtn?.addEventListener('click', (e) => {
+                console.log('Generate button clicked!');
+                e.preventDefault();
+                modal?.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+            });
+
+            cancelBtn?.addEventListener('click', () => {
+                modal?.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            });
+
+            confirmBtn?.addEventListener('click', async () => {
+                console.log('Confirm button clicked!');
+                try {
+                    confirmBtn.disabled = true;
+                    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+
+                    console.log('Calling /generate-testcases endpoint...');
+                    const response = await fetch('/generate-testcases', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+
+                    console.log('Response received:', response.status);
+                    const data = await response.json();
+                    console.log('Response data:', data);
+
+                    if (data.success) {
+                        console.log('Success! Redirecting to test cases page...');
+                        // Redirect to test cases page
+                        window.location.href = '/testcases';
+                    } else {
+                        throw new Error(data.message || 'Failed to generate test cases');
+                    }
+                } catch (error) {
+                    console.error('Error generating test cases:', error);
+                    ErrorHandler.showToast('Error generating test cases: ' + error.message, 'error');
+                    
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate';
+                } finally {
+                    modal?.classList.add('hidden');
+                    document.body.classList.remove('overflow-hidden');
+                }
+            });
+
+            // Export functionality
+            const exportBtn = document.getElementById('export-scenarios-btn');
+            exportBtn?.addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/download-scenarios');
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        a.download = 'scenarios.json';
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    } else {
+                        throw new Error('Failed to export scenarios');
+                    }
+                } catch (error) {
+                    console.error('Error exporting scenarios:', error);
+                    // Try to get the actual error message from the server response
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.error === 'no_scenarios') {
+                            ErrorHandler.showError(
+                                errorData.title || 'No Test Scenarios Available',
+                                errorData.message || 'You need to generate test scenarios first before downloading.',
+                                {
+                                    buttons: [
+                                        { text: 'Go to Dashboard', class: 'btn-primary', onclick: 'window.location.href="/"', dismiss: true }
+                                    ]
+                                }
+                            );
+                            return;
+                        } else {
+                            ErrorHandler.showToast(errorData.message || 'Error exporting scenarios', 'error');
+                        }
+                    } catch (parseError) {
+                        // If we can't parse the JSON, show a generic error
+                        ErrorHandler.showToast('Error exporting scenarios: ' + error.message, 'error');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+    <!-- Edit Scenario Modal (hidden by default, shown by JS) -->
+    <div id="edit-scenario-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg max-w-2xl w-full max-h-screen overflow-y-auto">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-gray-900">Edit Scenario</h2>
+                        <button id="cancel-scenario-edit-btn" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="edit-scenario-form" class="space-y-4">
+                        <div>
+                            <label for="edit-scenario-title" class="block text-sm font-medium text-gray-700">Title</label>
+                            <input type="text" id="edit-scenario-title" name="title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="edit-scenario-description" class="block text-sm font-medium text-gray-700">Description</label>
+                            <textarea id="edit-scenario-description" name="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="edit-scenario-priority" class="block text-sm font-medium text-gray-700">Priority</label>
+                                <input type="text" id="edit-scenario-priority" name="priority" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="edit-scenario-test-type" class="block text-sm font-medium text-gray-700">Test Type</label>
+                                <input type="text" id="edit-scenario-test-type" name="test_type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="edit-scenario-preconditions" class="block text-sm font-medium text-gray-700">Preconditions</label>
+                            <input type="text" id="edit-scenario-preconditions" name="preconditions" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="edit-scenario-expected-result" class="block text-sm font-medium text-gray-700">Expected Result</label>
+                            <input type="text" id="edit-scenario-expected-result" name="expected_result" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="edit-scenario-steps" class="block text-sm font-medium text-gray-700">Test Steps</label>
+                            <textarea id="edit-scenario-steps" name="steps" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                        </div>
+                        <div class="flex justify-end space-x-2 mt-4">
+                            <button type="button" id="cancel-scenario-edit-btn" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300">Cancel</button>
+                            <button type="submit" id="save-scenario-btn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jira Configuration Modal -->
+    <div id="jira-config-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Jira Configuration</h3>
+                </div>
+                <form id="jira-config-form" class="p-6 space-y-4">
+                    <div>
+                        <label for="jira-url" class="block text-sm font-medium text-gray-700">Jira URL</label>
+                        <input type="url" id="jira-url" name="base_url" required 
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                               placeholder="https://your-company.atlassian.net">
+                    </div>
+                    <div>
+                        <label for="jira-username" class="block text-sm font-medium text-gray-700">Username/Email</label>
+                        <input type="email" id="jira-username" name="username" required 
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                               placeholder="your-email@company.com">
+                    </div>
+                    <div>
+                        <label for="jira-token" class="block text-sm font-medium text-gray-700">API Token</label>
+                        <input type="password" id="jira-token" name="api_token" required 
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                               placeholder="Your Jira API token">
+                        <p class="mt-1 text-xs text-gray-500">
+                            <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" class="text-blue-600 hover:text-blue-500">
+                                Generate API token here
+                            </a>
+                        </p>
+                    </div>
+                    <div>
+                        <label for="jira-project" class="block text-sm font-medium text-gray-700">Project Key</label>
+                        <input type="text" id="jira-project" name="project_key" required 
+                               class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                               placeholder="PROJ" style="text-transform: uppercase;">
+                    </div>
+                    <div>
+                        <label for="jira-issue-type" class="block text-sm font-medium text-gray-700">Issue Type</label>
+                        <select id="jira-issue-type" name="issue_type" 
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                            <option value="Task">Task</option>
+                            <option value="Story">Story</option>
+                            <option value="Test">Test</option>
+                            <option value="Bug">Bug</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end space-x-2 pt-4">
+                        <button type="button" id="cancel-jira-config" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300">
+                            Cancel
+                        </button>
+                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                            <span id="jira-config-submit-text">Save Configuration</span>
+                            <i id="jira-config-loading" class="fas fa-spinner fa-spin ml-2 hidden"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jira Upload Results Modal -->
+    <div id="jira-results-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-96 overflow-y-auto">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h3 class="text-lg font-medium text-gray-900">Jira Upload Results</h3>
+                </div>
+                <div id="jira-results-content" class="p-6">
+                    <!-- Results will be populated here -->
+                </div>
+                <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+                    <button id="close-jira-results" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</html>
+<!-- Toast Container -->
+<div class="toast-container"></div>

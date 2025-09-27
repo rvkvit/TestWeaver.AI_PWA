@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TestWeaver.AI">
+    <meta name="msapplication-TileColor" content="#667eea">
+    <meta name="msapplication-tap-highlight" content="no">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+
+    <!-- Favicon and Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
+    <link rel="mask-icon" href="/static/icons/safari-pinned-tab.svg" color="#667eea">
+
+    <title>TestWeaver.AI - AI-Powered Test Generation</title>
+
+    <!-- Styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* PWA Install Button Styles */
+        .pwa-install-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #667eea;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .pwa-install-banner.hidden {
+            display: none;
+        }
+
+        /* Offline indicator */
+        .offline-indicator {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: #ef4444;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            z-index: 1000;
+            display: none;
+        }
+
+        .offline-indicator.show {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Offline Indicator -->
+    <div id="offlineIndicator" class="offline-indicator">
+        <i class="fas fa-wifi mr-2"></i>
+        You're offline
+    </div>
+
+    <!-- PWA Install Banner -->
+    <div id="pwaInstallBanner" class="pwa-install-banner hidden">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center">
+                <i class="fas fa-mobile-alt mr-3"></i>
+                <div>
+                    <p class="font-medium">Install TestWeaver.AI</p>
+                    <p class="text-sm opacity-90">Get the full app experience on your device</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button id="pwaInstallBtn" class="bg-white text-blue-600 px-4 py-2 rounded-md font-medium hover:bg-gray-50">
+                    Install
+                </button>
+                <button id="pwaDismissBtn" class="text-white hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <a href="/dashboard" class="text-xl font-bold text-white hover:text-gray-200 transition-colors">
+                            <i class="fas fa-robot me-2"></i>TestWeaver.AI
+                        </a>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="ml-10 flex items-baseline space-x-4">
+                            <a href="/dashboard" class="bg-gray-900 text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-home me-1"></i>Dashboard
+                            </a>
+                            <a href="/scenarios" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-list me-1"></i>Scenarios
+                            </a>
+                            <a href="/testcases" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-tasks me-1"></i>Test Cases
+                            </a>
+                            <a href="/automation" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-robot me-1"></i>Automation
+                            </a>
+                            <a href="/integrations" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-plug me-1"></i>Integrations
+                            </a>
+                            <a href="/results" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                                <i class="fas fa-download me-1"></i>Results
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-gray-300 text-sm">
+                        Welcome, {{ user.name }}
+                    </div>
+                    <a href="/logout" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="px-4 py-6 sm:px-0">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">TestWeaver.AI</h1>
+                <p class="text-xl text-gray-600 mb-6">AI-Powered Test Case Generation with Azure OpenAI</p>
+                
+                <!-- Azure OpenAI Status -->
+                <div class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium {% if azure_info.status == 'connected' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                    <i class="fas fa-{% if azure_info.status == 'connected' %}check-circle{% else %}exclamation-triangle{% endif %} mr-2"></i>
+                    Azure OpenAI: {{ azure_info.status|title }}
+                    {% if azure_info.status == 'connected' %}
+                        <span class="ml-2 text-xs">({{ azure_info.deployment }})</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Main Form -->
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white shadow-xl rounded-lg overflow-hidden">
+                    <div class="px-6 py-8">
+                        <form id="testGenerationForm" class="space-y-6">
+                            <!-- User Story -->
+                            <div>
+                                <label for="userStory" class="block text-sm font-medium text-gray-700 mb-2">
+                                    User Story <span class="text-red-500">*</span>
+                                </label>
+                                <textarea 
+                                    id="userStory" 
+                                    name="userStory" 
+                                    rows="4" 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                    placeholder="As a [user type], I want [functionality] so that [benefit]..."
+                                    required></textarea>
+                                <p class="mt-1 text-sm text-gray-500">Describe the feature or functionality from the user's perspective</p>
+                            </div>
+
+                            <!-- Acceptance Criteria -->
+                            <div>
+                                <label for="acceptanceCriteria" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Acceptance Criteria <span class="text-red-500">*</span>
+                                </label>
+                                <textarea 
+                                    id="acceptanceCriteria" 
+                                    name="acceptanceCriteria" 
+                                    rows="4" 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                    placeholder="Given [context], when [action], then [outcome]..."
+                                    required></textarea>
+                                <p class="mt-1 text-sm text-gray-500">Define the conditions that must be met for the user story to be complete</p>
+                            </div>
+
+                            <!-- Test Types -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">
+                                    Test Types <span class="text-red-500">*</span>
+                                </label>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    {% for key, name in test_types.items() %}
+                                    <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                                        <input type="checkbox" name="testTypes" value="{{ key }}" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <span class="ml-2 text-sm text-gray-700">{{ name }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <p class="mt-2 text-sm text-gray-500">Select the types of tests you want to generate</p>
+                            </div>
+
+                            <!-- Testing Culture -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">
+                                    Testing Culture <span class="text-red-500">*</span>
+                                </label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <label class="flex items-start p-4 border-2 border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-all duration-200 hover:border-blue-300">
+                                        <input type="radio" name="testingCulture" value="traditional" class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked>
+                                        <div class="ml-3">
+                                            <span class="text-sm font-medium text-gray-900">Traditional Testing</span>
+                                            <p class="text-xs text-gray-600 mt-1">Generate test scenarios and test cases in traditional format with step-by-step instructions, preconditions, and expected results.</p>
+                                            <div class="mt-2 text-xs text-blue-600">
+                                                <i class="fas fa-check-circle mr-1"></i>
+                                                Standard test case format
+                                            </div>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-start p-4 border-2 border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-all duration-200 hover:border-blue-300">
+                                        <input type="radio" name="testingCulture" value="bdd" class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                        <div class="ml-3">
+                                            <span class="text-sm font-medium text-gray-900">BDD (Behavior-Driven Development)</span>
+                                            <p class="text-xs text-gray-600 mt-1">Generate test scenarios and test cases in BDD format using Given-When-Then structure for better collaboration.</p>
+                                            <div class="mt-2 text-xs text-green-600">
+                                                <i class="fas fa-users mr-1"></i>
+                                                Given-When-Then format
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-500">Choose the format style for your test scenarios and test cases</p>
+                            </div>
+
+                            <!-- AI Provider Settings -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-3">
+                                    AI Provider Settings
+                                </label>
+                                <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                                    <div class="space-y-4">
+                                        <!-- Provider Selection -->
+                                        <div>
+                                            <div class="space-y-3">
+                                                <label class="flex items-start p-3 border-2 border-gray-200 rounded-lg hover:bg-white cursor-pointer transition-all duration-200 hover:border-blue-300 bg-white">
+                                                    <input type="radio" name="aiProvider" value="azure" class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500" checked>
+                                                    <div class="ml-3 flex-1">
+                                                        <div class="flex items-center">
+                                                            <span class="text-sm font-medium text-gray-900">Azure OpenAI</span>
+                                                            <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                                                                Default
+                                                            </span>
+                                                        </div>
+                                                        <p class="text-xs text-gray-600 mt-1">Use Azure OpenAI with Managed Identity (Recommended)</p>
+                                                        <div class="mt-2 text-xs text-blue-600">
+                                                            <i class="fas fa-shield-alt mr-1"></i>
+                                                            Secure • No API Key Required
+                                                        </div>
+                                                    </div>
+                                                </label>
+                                                <label class="flex items-start p-3 border-2 border-gray-200 rounded-lg hover:bg-white cursor-pointer transition-all duration-200 hover:border-blue-300">
+                                                    <input type="radio" name="aiProvider" value="openrouter" class="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                                    <div class="ml-3 flex-1">
+                                                        <div class="flex items-center">
+                                                            <span class="text-sm font-medium text-gray-900">OpenRouter</span>
+                                                            <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                                                                Multiple Models
+                                                            </span>
+                                                        </div>
+                                                        <p class="text-xs text-gray-600 mt-1">Access multiple AI models (DeepSeek, Claude, LLaMA, etc.)</p>
+                                                        <div class="mt-2 text-xs text-green-600">
+                                                            <i class="fas fa-rocket mr-1"></i>
+                                                            Multiple Providers • Flexible
+                                                        </div>
+                                                    </div>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- OpenRouter Configuration -->
+                                        <div id="openrouterConfig" class="hidden">
+                                            <div class="space-y-3 p-3 bg-white border border-gray-200 rounded-lg">
+                                                <div>
+                                                    <label for="openrouterApiKey" class="block text-sm font-medium text-gray-700 mb-1">
+                                                        OpenRouter API Key <span class="text-red-500">*</span>
+                                                    </label>
+                                                    <input 
+                                                        type="password" 
+                                                        id="openrouterApiKey" 
+                                                        name="openrouterApiKey" 
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                                        placeholder="sk-or-v1-..."
+                                                    >
+                                                    <p class="mt-1 text-xs text-gray-500">Get your API key from <a href="https://openrouter.ai/keys" target="_blank" class="text-blue-600 hover:text-blue-800">openrouter.ai/keys</a></p>
+                                                </div>
+                                                <div>
+                                                    <label for="openrouterModel" class="block text-sm font-medium text-gray-700 mb-1">
+                                                        Model <span class="text-red-500">*</span>
+                                                    </label>
+                                                    <select 
+                                                        id="openrouterModel" 
+                                                        name="openrouterModel" 
+                                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                                    >
+                                                        <option value="">Select a model...</option>
+                                                        <optgroup label="Free Models">
+                                                            <option value="deepseek/deepseek-chat-v3.1:free">DeepSeek Chat v3.1 (Free)</option>
+                                                            <option value="microsoft/phi-3-mini-128k-instruct:free">Phi-3 Mini 128K (Free)</option>
+                                                            <option value="microsoft/phi-3-medium-128k-instruct:free">Phi-3 Medium 128K (Free)</option>
+                                                            <option value="google/gemma-2-9b-it:free">Gemma 2 9B (Free)</option>
+                                                            <option value="meta-llama/llama-3.1-8b-instruct:free">LLaMA 3.1 8B (Free)</option>
+                                                            <option value="qwen/qwen-2-7b-instruct:free">Qwen 2 7B (Free)</option>
+                                                            <option value="mistralai/mistral-7b-instruct:free">Mistral 7B (Free)</option>
+                                                        </optgroup>
+                                                        <optgroup label="Premium Models">
+                                                            <option value="deepseek/deepseek-chat">DeepSeek Chat (Recommended)</option>
+                                                            <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                                                            <option value="anthropic/claude-3-haiku">Claude 3 Haiku</option>
+                                                            <option value="meta-llama/llama-3.1-70b-instruct">LLaMA 3.1 70B</option>
+                                                            <option value="openai/gpt-4o">GPT-4o</option>
+                                                            <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+                                                            <option value="google/gemini-pro-1.5">Gemini Pro 1.5</option>
+                                                            <option value="mistralai/mistral-large">Mistral Large</option>
+                                                            <option value="qwen/qwen-2.5-72b-instruct">Qwen 2.5 72B</option>
+                                                        </optgroup>
+                                                    </select>
+                                                    <p class="mt-1 text-xs text-gray-500">Choose the AI model for test generation</p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Save Settings Button -->
+                                        <div class="flex justify-end">
+                                            <button 
+                                                type="button" 
+                                                id="saveProviderBtn"
+                                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                                                <i class="fas fa-save mr-2"></i>
+                                                Save AI Settings
+                                            </button>
+                                        </div>
+
+                                        <!-- Success Message -->
+                                        <div id="successMessage" class="hidden mt-3 p-3 bg-green-50 border border-green-200 rounded-md">
+                                            <div class="flex">
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-check-circle text-green-400"></i>
+                                                </div>
+                                                <div class="ml-3">
+                                                    <p class="text-sm font-medium text-green-800" id="successText">
+                                                        AI provider settings saved successfully!
+                                                    </p>
+                                                </div>
+                                                <div class="ml-auto pl-3">
+                                                    <div class="-mx-1.5 -my-1.5">
+                                                        <button type="button" id="dismissSuccessBtn" class="inline-flex bg-green-50 rounded-md p-1.5 text-green-500 hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-green-50 focus:ring-green-600">
+                                                            <span class="sr-only">Dismiss</span>
+                                                            <i class="fas fa-times text-xs"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Current Settings Display -->
+                                        <div id="currentProviderStatus" class="text-xs text-gray-600 p-2 bg-gray-100 rounded border">
+                                            <strong>Current:</strong> <span id="currentProviderText">Azure OpenAI (Default)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Azure OpenAI Info -->
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <div class="flex items-center">
+                                    <i class="fas fa-info-circle text-blue-600 mr-3"></i>
+                                    <div>
+                                        <h3 class="text-sm font-medium text-blue-800">Azure OpenAI Integration</h3>
+                                        <p class="text-sm text-blue-700">Test scenarios will be generated using Azure OpenAI with Managed Identity authentication.</p>
+                                        <div class="mt-2 text-xs text-blue-600">
+                                            <strong>Endpoint:</strong> {{ azure_info.endpoint }}<br>
+                                            <strong>Model:</strong> {{ azure_info.model }} ({{ azure_info.deployment }})
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="flex justify-center">
+                                <button 
+                                    type="submit" 
+                                    id="generateBtn"
+                                    class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <i class="fas fa-magic mr-2"></i>
+                                    Generate Test Scenarios
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Section -->
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                    <div class="text-center">
+                        <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-blue-100 mb-4">
+                            <i class="fas fa-brain text-blue-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">AI-Powered Generation</h3>
+                        <p class="text-gray-600 text-sm">Generate comprehensive test scenarios using Azure OpenAI's advanced language models</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                    <div class="text-center">
+                        <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-100 mb-4">
+                            <i class="fas fa-edit text-green-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Edit & Customize</h3>
+                        <p class="text-gray-600 text-sm">Edit and refine generated scenarios and test cases to match your specific requirements</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover">
+                    <div class="text-center">
+                        <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-purple-100 mb-4">
+                            <i class="fas fa-shield-alt text-purple-600 text-xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Secure Integration</h3>
+                        <p class="text-gray-600 text-sm">Secure Azure Managed Identity authentication with no API keys stored</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white rounded-lg p-8 max-w-sm w-full mx-4">
+                <div class="text-center">
+                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">Generating Test Scenarios</h3>
+                    <p class="text-sm text-gray-600">Azure OpenAI is creating your test scenarios...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/error-handler.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('testGenerationForm');
+            const generateBtn = document.getElementById('generateBtn');
+            const loadingModal = document.getElementById('loadingModal');
+            
+            // AI Provider Settings Elements
+            const azureRadio = document.querySelector('input[name="aiProvider"][value="azure"]');
+            const openrouterRadio = document.querySelector('input[name="aiProvider"][value="openrouter"]');
+            const openrouterConfig = document.getElementById('openrouterConfig');
+            const saveProviderBtn = document.getElementById('saveProviderBtn');
+            const currentProviderText = document.getElementById('currentProviderText');
+            const openrouterApiKey = document.getElementById('openrouterApiKey');
+            const openrouterModel = document.getElementById('openrouterModel');
+
+            // Load current AI provider settings
+            loadProviderSettings();
+
+            // Handle provider selection changes
+            document.querySelectorAll('input[name="aiProvider"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    if (this.value === 'openrouter') {
+                        openrouterConfig.classList.remove('hidden');
+                    } else {
+                        openrouterConfig.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Save AI Provider Settings
+            saveProviderBtn.addEventListener('click', async function() {
+                const selectedProvider = document.querySelector('input[name="aiProvider"]:checked').value;
+                
+                let providerData = {
+                    provider: selectedProvider
+                };
+
+                // Validation for OpenRouter
+                if (selectedProvider === 'openrouter') {
+                    const apiKey = openrouterApiKey.value.trim();
+                    const model = openrouterModel.value;
+
+                    if (!apiKey) {
+                        alert('Please enter your OpenRouter API key.');
+                        openrouterApiKey.focus();
+                        return;
+                    }
+
+                    if (!model) {
+                        alert('Please select a model.');
+                        openrouterModel.focus();
+                        return;
+                    }
+
+                    providerData.api_key = apiKey;
+                    providerData.model = model;
+                }
+
+                // Save settings
+                try {
+                    saveProviderBtn.disabled = true;
+                    saveProviderBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving...';
+
+                    const response = await fetch('/set-provider', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(providerData)
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        updateProviderStatus(selectedProvider, providerData.model);
+                        showSuccessMessage('AI provider settings saved successfully!');
+                    } else {
+                        throw new Error(data.message || 'Failed to save settings');
+                    }
+                } catch (error) {
+                    console.error('Error saving provider settings:', error);
+                    alert('Error saving settings: ' + error.message);
+                } finally {
+                    saveProviderBtn.disabled = false;
+                    saveProviderBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Save AI Settings';
+                }
+            });
+
+            // Load provider settings from backend
+            async function loadProviderSettings() {
+                try {
+                    const response = await fetch('/get-provider-settings');
+                    const data = await response.json();
+                    
+                    if (data.success && data.settings) {
+                        const settings = data.settings;
+                        
+                        // Set provider radio button
+                        if (settings.provider === 'openrouter') {
+                            openrouterRadio.checked = true;
+                            azureRadio.checked = false;
+                            openrouterConfig.classList.remove('hidden');
+                            
+                            // Set OpenRouter fields if available
+                            if (settings.model) {
+                                openrouterModel.value = settings.model;
+                            }
+                            // Note: We don't populate API key for security
+                        } else {
+                            azureRadio.checked = true;
+                            openrouterRadio.checked = false;
+                            openrouterConfig.classList.add('hidden');
+                        }
+                        
+                        updateProviderStatus(settings.provider, settings.model);
+                    }
+                } catch (error) {
+                    console.error('Error loading provider settings:', error);
+                }
+            }
+
+            // Update provider status display
+            function updateProviderStatus(provider, model) {
+                if (provider === 'openrouter') {
+                    const modelName = model ? model.split('/').pop() : 'OpenRouter';
+                    currentProviderText.textContent = `OpenRouter (${modelName})`;
+                } else {
+                    currentProviderText.textContent = 'Azure OpenAI (Default)';
+                }
+            }
+
+            // Show success message
+            function showSuccessMessage(message) {
+                const successMessage = document.getElementById('successMessage');
+                const successText = document.getElementById('successText');
+                successText.textContent = message;
+                successMessage.classList.remove('hidden');
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 5000);
+            }
+
+            // Dismiss success message
+            document.getElementById('dismissSuccessBtn').addEventListener('click', function() {
+                document.getElementById('successMessage').classList.add('hidden');
+            });
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const userStory = document.getElementById('userStory').value.trim();
+                const acceptanceCriteria = document.getElementById('acceptanceCriteria').value.trim();
+                const testTypes = Array.from(document.querySelectorAll('input[name="testTypes"]:checked')).map(cb => cb.value);
+                const testingCulture = document.querySelector('input[name="testingCulture"]:checked')?.value || 'traditional';
+
+                // Validation
+                if (!userStory || !acceptanceCriteria || testTypes.length === 0) {
+                    alert('Please fill in all required fields and select at least one test type.');
+                    return;
+                }
+
+                // Show loading
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+                loadingModal.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden');
+
+                try {
+                    const response = await fetch('/generate-scenarios', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            user_story: userStory,
+                            acceptance_criteria: acceptanceCriteria,
+                            test_types: testTypes,
+                            testing_culture: testingCulture
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        // Redirect to scenarios page
+                        window.location.href = '/scenarios';
+                    } else {
+                        throw new Error(data.message || 'Failed to generate scenarios');
+                    }
+                } catch (error) {
+                    console.error('Error generating scenarios:', error);
+                    alert('Error generating scenarios: ' + error.message);
+                } finally {
+                    // Hide loading
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate Test Scenarios';
+                    loadingModal.classList.add('hidden');
+                    document.body.classList.remove('overflow-hidden');
+                }
+            });
+        });
+    </script>
+
+    <!-- PWA Service Worker and Install Functionality -->
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful:', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        const pwaInstallBanner = document.getElementById('pwaInstallBanner');
+        const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+        const pwaDismissBtn = document.getElementById('pwaDismissBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            pwaInstallBanner.classList.remove('hidden');
+        });
+
+        pwaInstallBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+                deferredPrompt = null;
+                pwaInstallBanner.classList.add('hidden');
+            }
+        });
+
+        pwaDismissBtn.addEventListener('click', () => {
+            pwaInstallBanner.classList.add('hidden');
+        });
+
+        // Enhanced offline detection with messaging
+        const offlineIndicator = document.getElementById('offlineIndicator');
+
+        window.addEventListener('online', () => {
+            offlineIndicator.classList.remove('show');
+            // Optional: Show a "back online" message
+            showSuccessMessage('You\'re back online!');
+        });
+
+        window.addEventListener('offline', () => {
+            offlineIndicator.classList.add('show');
+        });
+
+        // Check initial online status
+        if (!navigator.onLine) {
+            offlineIndicator.classList.add('show');
+        }
+    </script>
+</body>
+</html>

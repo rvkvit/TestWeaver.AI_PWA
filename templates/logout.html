@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logout - TestWeaver.AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+        }
+
+        /* Main container */
+        .logout-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .logout-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            padding: 60px 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logout-icon {
+            font-size: 4rem;
+            color: #10b981;
+            margin-bottom: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logout-title {
+            color: #1f2937;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .logout-message {
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-item {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .thank-you-note {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .thank-you-text {
+            color: #10b981;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-outline-light {
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            color: #667eea;
+            background: transparent;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-2px);
+            text-decoration: none;
+        }
+
+        .auto-redirect {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 2rem;
+        }
+
+        .countdown {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .logout-card {
+                margin: 1rem;
+                padding: 2rem;
+            }
+            
+            .logout-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="logout-container">
+        <div class="logout-card">
+            <div class="logout-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            
+            <h1 class="logout-title">Successfully Logged Out</h1>
+            
+            <p class="logout-message">
+                Thank you for using TestWeaver.AI! Your session has been securely terminated and all data has been cleared.
+            </p>
+
+            <!-- Session Stats (if available) -->
+            <div id="sessionStats" class="stats-grid" style="display: none;">
+                <div class="stat-item">
+                    <span class="stat-number" id="scenariosCount">0</span>
+                    <span class="stat-label">Scenarios</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="testCasesCount">0</span>
+                    <span class="stat-label">Test Cases</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="scriptsCount">0</span>
+                    <span class="stat-label">Scripts</span>
+                </div>
+            </div>
+
+            <div class="thank-you-note">
+                <p class="thank-you-text">
+                    <i class="fas fa-heart me-2"></i>
+                    We hope TestWeaver.AI helped accelerate your testing workflow with the power of generative AI!
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-center">
+                <a href="/launch" class="btn-primary">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Login Again
+                </a>
+                <a href="https://github.com/testweaver-ai" class="btn-outline-light" target="_blank">
+                    <i class="fab fa-github me-2"></i>
+                    View on GitHub
+                </a>
+            </div>
+
+            <div class="auto-redirect">
+                <i class="fas fa-clock me-2"></i>
+                Redirecting to login page in <span class="countdown" id="countdown">10</span> seconds...
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Create animated particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Random positioning
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                
+                // Random animation delay
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Display session stats if available
+        function displaySessionStats() {
+            const sessionData = sessionStorage.getItem('testweaver_session_stats');
+            if (sessionData) {
+                try {
+                    const stats = JSON.parse(sessionData);
+                    if (stats.scenarios || stats.test_cases || stats.scripts) {
+                        document.getElementById('scenariosCount').textContent = stats.scenarios || 0;
+                        document.getElementById('testCasesCount').textContent = stats.test_cases || 0;
+                        document.getElementById('scriptsCount').textContent = stats.scripts || 0;
+                        document.getElementById('sessionStats').style.display = 'grid';
+                    }
+                } catch (e) {
+                    console.log('No session stats available');
+                }
+                // Clear the session stats
+                sessionStorage.removeItem('testweaver_session_stats');
+            }
+        }
+
+        // Countdown timer for auto-redirect
+        let countdown = 10;
+        const countdownElement = document.getElementById('countdown');
+        
+        function updateCountdown() {
+            if (countdownElement) {
+                countdownElement.textContent = countdown;
+                countdown--;
+                
+                if (countdown < 0) {
+                    window.location.href = '/launch';
+                }
+            }
+        }
+
+        // Start countdown
+        const countdownInterval = setInterval(updateCountdown, 1000);
+
+        // Stop countdown if user interacts with the page
+        document.addEventListener('click', function() {
+            clearInterval(countdownInterval);
+            const autoRedirect = document.querySelector('.auto-redirect');
+            if (autoRedirect) {
+                autoRedirect.style.display = 'none';
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            displaySessionStats();
+        });
+    </script>
+</body>
+</html>
