@@ -40,6 +40,89 @@
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
         }
 
+        /* Mobile Navigation Styles */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        .mobile-menu-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        
+        .mobile-menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .hamburger {
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .hamburger span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 3px;
+        }
+        
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+        
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+        
+        /* Navigation responsive adjustments */
+        @media (max-width: 768px) {
+            .desktop-nav {
+                display: none;
+            }
+            
+            .mobile-nav {
+                display: block;
+            }
+            
+            .nav-brand {
+                font-size: 1.1rem;
+            }
+            
+            .nav-user {
+                font-size: 0.875rem;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .desktop-nav {
+                display: flex;
+            }
+            
+            .mobile-nav {
+                display: none;
+            }
+        }
+
         /* PWA Install Button Styles */
         .pwa-install-banner {
             position: fixed;
@@ -75,9 +158,191 @@
         .offline-indicator.show {
             display: block;
         }
+
+        /* Mobile Navigation Styles */
+        .hamburger {
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+        }
+        
+        .hamburger span {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 3px;
+        }
+        
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+        
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+
+        /* Mobile Menu Overlay and Sidebar Styles */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+        
+        .mobile-menu-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        
+        .mobile-menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
+    <!-- Responsive Navigation Bar -->
+    <nav class="gradient-bg shadow-lg relative z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo/Brand -->
+                <div class="flex items-center">
+                    <a href="/dashboard" class="nav-brand text-xl font-bold text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-robot mr-2"></i>TestWeaver.AI
+                    </a>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="desktop-nav hidden md:flex items-center space-x-4">
+                    <a href="/dashboard" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-home mr-1"></i>Dashboard
+                    </a>
+                    <a href="/scenarios" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-list mr-1"></i>Scenarios
+                    </a>
+                    <a href="/testcases" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-tasks mr-1"></i>Test Cases
+                    </a>
+                    <a href="/automation" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-robot mr-1"></i>Automation
+                    </a>
+                    <a href="/integrations" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-plug mr-1"></i>Integrations
+                    </a>
+                    <a href="/results" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-download mr-1"></i>Results
+                    </a>
+                </div>
+                
+                <!-- User Info & Mobile Menu Button -->
+                <div class="flex items-center space-x-4">
+                    <!-- User Info -->
+                    <div class="nav-user text-white text-sm">
+                        <i class="fas fa-user mr-1"></i>
+                        <span class="hidden sm:inline">{{ session.user.name if session.user else 'Demo User' }}</span>
+                    </div>
+                    
+                    <!-- Desktop Logout -->
+                    <a href="/logout" class="desktop-nav hidden md:block text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuBtn" class="mobile-nav md:hidden hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="mobile-menu-overlay fixed inset-0 bg-black bg-opacity-50 z-40">
+    </div>
+    
+    <!-- Mobile Menu Sidebar -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 h-full w-80 bg-white shadow-xl z-50 overflow-y-auto">
+        <div class="p-6">
+            <!-- Mobile Menu Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center">
+                    <i class="fas fa-robot text-2xl text-indigo-600 mr-3"></i>
+                    <h2 class="text-xl font-bold text-gray-900">TestWeaver.AI</h2>
+                </div>
+                <button id="closeMobileMenu" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- User Info -->
+            <div class="mb-8 p-4 bg-gray-50 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">{{ session.user.name if session.user else 'Demo User' }}</p>
+                        <p class="text-xs text-gray-500">{{ session.user.email if session.user else 'demo@testweaver.ai' }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation Links -->
+            <nav class="space-y-2">
+                <a href="/dashboard" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-home w-5 mr-3"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/scenarios" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-list w-5 mr-3"></i>
+                    <span>Test Scenarios</span>
+                </a>
+                <a href="/testcases" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-tasks w-5 mr-3"></i>
+                    <span>Test Cases</span>
+                </a>
+                <a href="/automation" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-robot w-5 mr-3"></i>
+                    <span>Automation</span>
+                </a>
+                <a href="/integrations" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-plug w-5 mr-3"></i>
+                    <span>Integrations</span>
+                </a>
+                <a href="/results" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-download w-5 mr-3"></i>
+                    <span>Results</span>
+                </a>
+                
+                <!-- Divider -->
+                <div class="border-t border-gray-200 my-4"></div>
+                
+                <!-- Logout -->
+                <a href="/logout" class="mobile-nav-link flex items-center px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                    <i class="fas fa-sign-out-alt w-5 mr-3"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </div>
+    </div>
+    
     <!-- Offline Indicator -->
     <div id="offlineIndicator" class="offline-indicator">
         <i class="fas fa-wifi mr-2"></i>
@@ -163,6 +428,102 @@
         if (!navigator.onLine) {
             offlineIndicator.classList.add('show');
         }
+        
+        // Mobile Menu Functionality
+        (function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+            const closeMobileMenu = document.getElementById('closeMobileMenu');
+            
+            console.log('Mobile menu elements:', {
+                mobileMenuBtn: !!mobileMenuBtn,
+                mobileMenu: !!mobileMenu,
+                mobileMenuOverlay: !!mobileMenuOverlay,
+                closeMobileMenu: !!closeMobileMenu
+            });
+            
+            function openMobileMenu() {
+                console.log('Opening mobile menu');
+                if (mobileMenu && mobileMenuOverlay && mobileMenuBtn) {
+                    mobileMenu.classList.add('open');
+                    mobileMenuOverlay.classList.add('open');
+                    mobileMenuBtn.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+            
+            function closeMobileMenuFunc() {
+                console.log('Closing mobile menu');
+                if (mobileMenu && mobileMenuOverlay && mobileMenuBtn) {
+                    mobileMenu.classList.remove('open');
+                    mobileMenuOverlay.classList.remove('open');
+                    mobileMenuBtn.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+            
+            if (mobileMenuBtn) {
+                console.log('Adding click listener to hamburger button');
+                mobileMenuBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Hamburger clicked!');
+                    alert('Hamburger clicked!'); // Visual confirmation
+                    openMobileMenu();
+                });
+            } else {
+                console.error('Mobile menu button not found!');
+                alert('Mobile menu button not found!');
+            }
+            
+            if (closeMobileMenu) {
+                closeMobileMenu.addEventListener('click', closeMobileMenuFunc);
+            }
+            
+            if (mobileMenuOverlay) {
+                mobileMenuOverlay.addEventListener('click', closeMobileMenuFunc);
+            }
+            
+            // Close mobile menu when clicking on navigation links
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', closeMobileMenuFunc);
+            });
+            
+            // Close mobile menu on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeMobileMenuFunc();
+                }
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 768) {
+                    closeMobileMenuFunc();
+                }
+            });
+            
+            // Set active navigation item based on current page
+            function setActiveNavItem() {
+                const currentPath = window.location.pathname;
+                const navLinks = document.querySelectorAll('.mobile-nav-link, .desktop-nav a');
+                
+                navLinks.forEach(link => {
+                    const href = link.getAttribute('href');
+                    if (href === currentPath || (currentPath === '/' && href === '/dashboard')) {
+                        if (link.classList.contains('mobile-nav-link')) {
+                            link.classList.add('bg-indigo-50', 'text-indigo-600');
+                        } else {
+                            link.classList.remove('text-gray-300');
+                            link.classList.add('bg-gray-900', 'text-white');
+                        }
+                    }
+                });
+            }
+            
+            // Set active nav item
+            setActiveNavItem();
+        })();
     </script>
 
     {% block extra_scripts %}{% endblock %}

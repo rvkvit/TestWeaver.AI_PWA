@@ -3,106 +3,149 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#667eea">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="TestWeaver.AI">
-    <meta name="msapplication-TileColor" content="#667eea">
-    <meta name="msapplication-tap-highlight" content="no">
-
-    <!-- PWA Manifest -->
-    <link rel="manifest" href="/static/manifest.json">
-
-    <!-- Favicon and Icons -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/static/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon.png">
-    <link rel="mask-icon" href="/static/icons/safari-pinned-tab.svg" color="#667eea">
-
     <title>TestWeaver.AI - AI-Powered Test Generation</title>
-
-    <!-- Styles -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <style>
         .gradient-bg {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
-        .card-hover {
-            transition: all 0.3s ease;
+        
+        /* Mobile Navigation Styles */
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
         }
-        .card-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        
+        .mobile-menu.open {
+            transform: translateX(0);
         }
-
-        /* PWA Install Button Styles */
-        .pwa-install-banner {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: #667eea;
-            color: white;
-            padding: 1rem;
-            text-align: center;
-            z-index: 1000;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        
+        .mobile-menu-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
         }
-
-        .pwa-install-banner.hidden {
-            display: none;
+        
+        .mobile-menu-overlay.open {
+            opacity: 1;
+            visibility: visible;
         }
-
-        /* Offline indicator */
-        .offline-indicator {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            background: #ef4444;
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            font-size: 0.875rem;
-            z-index: 1000;
-            display: none;
+        
+        .hamburger {
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
         }
-
-        .offline-indicator.show {
+        
+        .hamburger span {
             display: block;
+            width: 25px;
+            height: 3px;
+            background: white;
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 3px;
+        }
+        
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(-45deg) translate(-5px, 6px);
+        }
+        
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+        
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(45deg) translate(-5px, -6px);
+        }
+        /* Dashboard specific styles */
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+        }
+        
+        .feature-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-modern {
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 12px 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary-modern {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        }
+        
+        .btn-outline-modern {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #e2e8f0;
+            color: #475569;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-outline-modern:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Form styling */
+        .form-section {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 2rem 0;
+            }
+            .form-section {
+                padding: 1.5rem;
+            }
+            .btn-modern {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
         }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
-    <!-- Offline Indicator -->
-    <div id="offlineIndicator" class="offline-indicator">
-        <i class="fas fa-wifi mr-2"></i>
-        You're offline
-    </div>
-
-    <!-- PWA Install Banner -->
-    <div id="pwaInstallBanner" class="pwa-install-banner hidden">
-        <div class="max-w-4xl mx-auto flex items-center justify-between">
-            <div class="flex items-center">
-                <i class="fas fa-mobile-alt mr-3"></i>
-                <div>
-                    <p class="font-medium">Install TestWeaver.AI</p>
-                    <p class="text-sm opacity-90">Get the full app experience on your device</p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-3">
-                <button id="pwaInstallBtn" class="bg-white text-blue-600 px-4 py-2 rounded-md font-medium hover:bg-gray-50">
-                    Install
-                </button>
-                <button id="pwaDismissBtn" class="text-white hover:text-gray-200">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-        </div>
-    </div>
     <!-- Navigation -->
     <nav class="gradient-bg shadow-lg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -137,16 +180,97 @@
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
-                    <div class="text-gray-300 text-sm">
-                        Welcome, {{ user.name }}
+                    <!-- User Info -->
+                    <div class="nav-user text-white text-sm">
+                        <i class="fas fa-user mr-1"></i>
+                        <span class="hidden sm:inline">Demo User</span>
                     </div>
-                    <a href="/logout" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">
-                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    
+                    <!-- Desktop Logout -->
+                    <a href="/logout" class="hidden md:block text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
                     </a>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobileMenuBtn" class="md:hidden hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
                 </div>
             </div>
         </div>
     </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobileMenuOverlay" class="mobile-menu-overlay fixed inset-0 bg-black bg-opacity-50 z-40">
+    </div>
+    
+    <!-- Mobile Menu Sidebar -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 left-0 h-full w-80 bg-white shadow-xl z-50 overflow-y-auto">
+        <div class="p-6">
+            <!-- Mobile Menu Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center">
+                    <i class="fas fa-robot text-2xl text-indigo-600 mr-3"></i>
+                    <h2 class="text-xl font-bold text-gray-900">TestWeaver.AI</h2>
+                </div>
+                <button id="closeMobileMenu" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- User Info -->
+            <div class="mb-8 p-4 bg-gray-50 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium text-gray-900">Demo User</p>
+                        <p class="text-xs text-gray-500">demo@testweaver.ai</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation Links -->
+            <nav class="space-y-2">
+                <a href="/dashboard" class="mobile-nav-link flex items-center px-4 py-3 bg-indigo-50 text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-home w-5 mr-3"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/scenarios" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-list w-5 mr-3"></i>
+                    <span>Test Scenarios</span>
+                </a>
+                <a href="/testcases" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-tasks w-5 mr-3"></i>
+                    <span>Test Cases</span>
+                </a>
+                <a href="/automation" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-robot w-5 mr-3"></i>
+                    <span>Automation</span>
+                </a>
+                <a href="/integrations" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-plug w-5 mr-3"></i>
+                    <span>Integrations</span>
+                </a>
+                <a href="/results" class="mobile-nav-link flex items-center px-4 py-3 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors">
+                    <i class="fas fa-download w-5 mr-3"></i>
+                    <span>Results</span>
+                </a>
+                
+                <!-- Divider -->
+                <div class="border-t border-gray-200 my-4"></div>
+                
+                <!-- Logout -->
+                <a href="/logout" class="mobile-nav-link flex items-center px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                    <i class="fas fa-sign-out-alt w-5 mr-3"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </div>
+    </div>
 
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
@@ -694,40 +818,114 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            pwaInstallBanner.classList.remove('hidden');
-        });
-
-        pwaInstallBtn.addEventListener('click', async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                console.log(`User response to the install prompt: ${outcome}`);
-                deferredPrompt = null;
-                pwaInstallBanner.classList.add('hidden');
+            if (pwaInstallBanner) {
+                pwaInstallBanner.classList.remove('hidden');
             }
         });
 
-        pwaDismissBtn.addEventListener('click', () => {
-            pwaInstallBanner.classList.add('hidden');
-        });
+        if (pwaInstallBtn) {
+            pwaInstallBtn.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User response to the install prompt: ${outcome}`);
+                    deferredPrompt = null;
+                    if (pwaInstallBanner) {
+                        pwaInstallBanner.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        if (pwaDismissBtn) {
+            pwaDismissBtn.addEventListener('click', () => {
+                if (pwaInstallBanner) {
+                    pwaInstallBanner.classList.add('hidden');
+                }
+            });
+        }
 
         // Enhanced offline detection with messaging
         const offlineIndicator = document.getElementById('offlineIndicator');
 
         window.addEventListener('online', () => {
-            offlineIndicator.classList.remove('show');
+            if (offlineIndicator) {
+                offlineIndicator.classList.remove('show');
+            }
             // Optional: Show a "back online" message
             showSuccessMessage('You\'re back online!');
         });
 
         window.addEventListener('offline', () => {
-            offlineIndicator.classList.add('show');
+            if (offlineIndicator) {
+                offlineIndicator.classList.add('show');
+            }
         });
 
         // Check initial online status
-        if (!navigator.onLine) {
+        if (!navigator.onLine && offlineIndicator) {
             offlineIndicator.classList.add('show');
         }
+
+        // Mobile Menu Functionality - Ensure DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+            const closeMobileMenu = document.getElementById('closeMobileMenu');
+            
+            function openMobileMenu() {
+                if (mobileMenu && mobileMenuOverlay && mobileMenuBtn) {
+                    mobileMenu.classList.add('open');
+                    mobileMenuOverlay.classList.add('open');
+                    mobileMenuBtn.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+            
+            function closeMobileMenuFunc() {
+                if (mobileMenu && mobileMenuOverlay && mobileMenuBtn) {
+                    mobileMenu.classList.remove('open');
+                    mobileMenuOverlay.classList.remove('open');
+                    mobileMenuBtn.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+        
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openMobileMenu();
+                });
+            }
+            
+            if (closeMobileMenu) {
+                closeMobileMenu.addEventListener('click', closeMobileMenuFunc);
+            }
+            
+            if (mobileMenuOverlay) {
+                mobileMenuOverlay.addEventListener('click', closeMobileMenuFunc);
+            }
+            
+            // Close mobile menu when clicking on navigation links
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', closeMobileMenuFunc);
+            });
+            
+            // Close mobile menu on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeMobileMenuFunc();
+                }
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 768) {
+                    closeMobileMenuFunc();
+                }
+            });
+        }); // Close DOMContentLoaded for mobile menu
     </script>
 </body>
 </html>

@@ -1963,9 +1963,14 @@ def health():
     """Health check endpoint"""
     return jsonify({
         "status": "healthy",
-        "azure_openai": "connected" if client else "disconnected",
+        "service": "TestWeaver.AI",
         "timestamp": datetime.now().isoformat()
     })
+
+@app.route("/test-mobile")
+def test_mobile():
+    """Test mobile navigation page"""
+    return send_file("test_mobile.html")
 
 @app.route("/create-test-data", methods=["POST"])
 @login_required
@@ -2610,7 +2615,6 @@ def load_provider_config():
         app.logger.error(f"Failed to load provider config: {e}")
     return None
 
-# NEW CODE (Lines 2622-2631):
 if __name__ == "__main__":
     logging.basicConfig(
         level=logging.INFO,
